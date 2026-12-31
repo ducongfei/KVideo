@@ -72,7 +72,7 @@ export interface AppSettings {
   blockedCategories: string[]; // Category keywords to hide from search results (e.g. '伦理')
 }
 
-import { exportSettings, importSettings, SEARCH_HISTORY_KEY, WATCH_HISTORY_KEY } from './settings-helpers';
+import { exportSettings, importSettings, SEARCH_HISTORY_KEY, WATCH_HISTORY_KEY, getRemovedDefaultSourceIds } from './settings-helpers';
 
 const SETTINGS_KEY = 'kvideo-settings';
 
@@ -219,6 +219,15 @@ export const settingsStore = {
       // Filter out invalid sources (missing baseUrl etc)
       const validSources = (Array.isArray(parsed.sources) ? parsed.sources : getDefaultSources())
         .filter((s: any) => s && s.id && s.name && s.baseUrl);
+
+      // Merge newly bundled default sources into existing stored settings (id-based).
+      // Keeps user's local state (enabled/delete decisions) while picking up new app defaults.
+      const removedDefaultIds = getRemovedDefaultSourceIds();
+      DEFAULT_SOURCES.forEach(def => {
+        if (!removedDefaultIds.includes(def.id) && !validSources.some((s: any) => s.id === def.id)) {
+          validSources.push(def);
+        }
+      });
 
       const validPremiumSources = (Array.isArray(parsed.premiumSources) ? parsed.premiumSources : getDefaultPremiumSources())
         .filter((s: any) => s && s.id && s.name && s.baseUrl);
