@@ -2,6 +2,26 @@ import type { AppSettings } from './settings-store';
 
 export const SEARCH_HISTORY_KEY = 'kvideo-search-history';
 export const WATCH_HISTORY_KEY = 'kvideo-watch-history';
+export const REMOVED_DEFAULT_SOURCES_KEY = 'kvideo-removed-default-sources';
+
+export function getRemovedDefaultSourceIds(): string[] {
+    if (typeof window === 'undefined') return [];
+    try {
+        const raw = localStorage.getItem(REMOVED_DEFAULT_SOURCES_KEY);
+        return raw ? JSON.parse(raw) : [];
+    } catch {
+        return [];
+    }
+}
+
+export function recordRemovedDefaultSource(id: string): void {
+    if (typeof window === 'undefined') return;
+    const ids = getRemovedDefaultSourceIds();
+    if (!ids.includes(id)) {
+        ids.push(id);
+        localStorage.setItem(REMOVED_DEFAULT_SOURCES_KEY, JSON.stringify(ids));
+    }
+}
 
 export const sortOptions = {
     'default': '默认排序',
