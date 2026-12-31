@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SourceManager } from '@/components/settings/SourceManager';
 import type { VideoSource } from '@/lib/types';
 import { DEFAULT_SOURCES } from '@/lib/api/default-sources';
+import { recordRemovedDefaultSource } from '@/lib/store/settings-helpers';
 
 interface SourceSettingsProps {
     sources: VideoSource[];
@@ -39,6 +40,10 @@ export function SourceSettings({
 
     const handleDelete = (id: string) => {
         const updated = sources.filter(s => s.id !== id);
+        // Remember deletion of bundled default sources so they are not re-merged on reload
+        if (DEFAULT_SOURCES.some(s => s.id === id)) {
+            recordRemovedDefaultSource(id);
+        }
         onSourcesChange(updated);
     };
 
@@ -95,7 +100,7 @@ export function SourceSettings({
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                 >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0z" />
                 </svg>
             </div>
 
